@@ -6,22 +6,34 @@
     <title>Login</title>
     <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="auth-bg">
+
+    <!-- Welcome Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-brand">Welcome</div>
+        <ul class="nav-links">
+            <li><a href="index.html">Sign Up</a></li>
+            <li><a href="login.html" class="active">Login</a></li>
+        </ul>
+    </nav>
+
+    <!-- Login Card -->
     <div class="auth-container">
         <div class="card">
             <h2>Login</h2>
             <form id="login-form">
-                <input type="text" id="login-identity" placeholder="Phone Number or Email" required>
+                <input type="email" id="login-email" placeholder="Email Address" required>
                 <input type="password" id="login-password" placeholder="Password" required>
                 
-              
+                <!-- Red Error Message -->
                 <p id="login-error" class="error-msg"></p>
                 
                 <button type="submit">Log In</button>
             </form>
-            <p class="switch-text">Don't have an account? <a href="index.html">Sign up</a></p>
+            <p>Don't have an account? <a href="index.html">Sign up</a></p>
         </div>
     </div>
+
     <script src="script.js"></script>
 </body>
 </html>

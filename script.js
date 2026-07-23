@@ -1,4 +1,3 @@
-
 function showError(elementId, messageText) {
     let errorElement = document.getElementById(elementId);
     if (errorElement) {
@@ -6,6 +5,7 @@ function showError(elementId, messageText) {
         errorElement.style.display = "block";
     }
 }
+
 function clearError(elementId) {
     let errorElement = document.getElementById(elementId);
     if (errorElement) {
@@ -13,6 +13,7 @@ function clearError(elementId) {
         errorElement.style.display = "none";
     }
 }
+
 function getSavedUsers() {
     let savedData = localStorage.getItem("appUsers");
     if (savedData) {
@@ -21,58 +22,109 @@ function getSavedUsers() {
         return [];
     }
 }
+
 let signupForm = document.getElementById("signup-form");
+
 if (signupForm) {
     signupForm.addEventListener("submit", function (event) {
-        event.preventDefault(); // Stop page from refreshing
+        event.preventDefault(); // Stop form from re-loading page
         clearError("signup-error");
-        let inputIdentity = document.getElementById("signup-identity").value.trim().toLowerCase();
+
+        let inputEmail = document.getElementById("signup-email").value.trim().toLowerCase();
         let inputPassword = document.getElementById("signup-password").value;
-        let isLongEnough = inputPassword.length >= 9;
+        let confirmPassword = document.getElementById("signup-confirm-password").value;
+
+        let emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (emailPattern.test(inputEmail) === false) {
+            showError("signup-error", "Please enter a valid email address (e.g. user@gmail.com).");
+            return;
+        }
+        function showError(elementId, messageText) {
+            let errorElement = document.getElementById(elementId);
+            if (errorElement) {
+                errorElement.textContent = messageText;
+                errorElement.style.color = "#e11d48"; 
+                errorElement.style.display = "block";
+            }
+        }
+        function showError(elementId, messageText) {
+            let errorElement = document.getElementById(elementId);
+            if (errorElement) {
+                errorElement.textContent = messageText;
+                errorElement.style.color = "#dc2626";
+                errorElement.style.display = "block";
+                errorElement.classList.remove("shake-error");
+                void errorElement.offsetWidth;
+                errorElement.classList.add("shake-error");
+            }
+        }
+        let isLongEnough = inputPassword.length >= 8;
         let hasUppercase = /[A-Z]/.test(inputPassword);
         let hasNumber = /[0-9]/.test(inputPassword);
+
         if (isLongEnough === false || hasUppercase === false || hasNumber === false) {
-            showError("signup-error", "Password must be at least 9 characters long, contain 1 uppercase letter, and 1 number.");
-            return; // Stop form submission
+            showError("signup-error", "Password must be at least 8 characters long, contain 1 uppercase letter, and 1 number.");
+            return;
+        }
+        if (inputPassword !== confirmPassword) {
+            showError("signup-error", "Password and Confirm Password do not match!");
+            return;
         }
         let usersList = getSavedUsers();
-        let userAlreadyExists = false;
+        let emailAlreadyExists = false;
 
         for (let i = 0; i < usersList.length; i++) {
-            if (usersList[i].identity === inputIdentity) {
-                userAlreadyExists = true;
+            if (usersList[i].email === inputEmail) {
+                emailAlreadyExists = true;
                 break;
             }
         }
-        if (userAlreadyExists === true) {
-            showError("signup-error", "This phone number or email is already registered!");
+
+        if (emailAlreadyExists === true) {
+            showError("signup-error", "This email address is already registered!");
             return;
         }
         let newUser = {
-            identity: inputIdentity,
+            email: inputEmail,
             password: inputPassword
         };
 
         usersList.push(newUser);
         localStorage.setItem("appUsers", JSON.stringify(usersList));
 
-        alert("Account created successfully! Redirecting to login...");
         window.location.href = "login.html";
     });
+}
+
+function showError(elementId, messageText) {
+    let errorElement = document.getElementById(elementId);
+    if (errorElement) {
+        errorElement.textContent = messageText;
+        errorElement.style.color = "#dc2626";
+        errorElement.style.display = "block";
+
+        errorElement.classList.remove("shake-error");
+
+        void errorElement.offsetWidth;
+
+        errorElement.classList.add("shake-error");
+    }
 }
 let loginForm = document.getElementById("login-form");
 
 if (loginForm) {
     loginForm.addEventListener("submit", function (event) {
-        event.preventDefault(); // Stop page from refreshing
+        event.preventDefault();
         clearError("login-error");
-        let inputIdentity = document.getElementById("login-identity").value.trim().toLowerCase();
+
+        let inputEmail = document.getElementById("login-email").value.trim().toLowerCase();
         let inputPassword = document.getElementById("login-password").value;
+
         let usersList = getSavedUsers();
         let foundUser = null;
 
         for (let i = 0; i < usersList.length; i++) {
-            if (usersList[i].identity === inputIdentity && usersList[i].password === inputPassword) {
+            if (usersList[i].email === inputEmail && usersList[i].password === inputPassword) {
                 foundUser = usersList[i];
                 break;
             }
@@ -80,19 +132,19 @@ if (loginForm) {
 
         if (foundUser !== null) {
             localStorage.setItem("isLoggedIn", "true");
-            localStorage.setItem("currentUser", foundUser.identity);
+            localStorage.setItem("currentUser", foundUser.email);
             window.location.href = "home.html";
         } else {
-            showError("login-error", "Invalid phone/email or password!");
+            showError("login-error", "Invalid email or password!");
         }
     });
 }
-
 
 let userDisplay = document.getElementById("user-display");
 
 if (userDisplay) {
     let isLoggedIn = localStorage.getItem("isLoggedIn");
+
     if (isLoggedIn !== "true") {
         window.location.href = "login.html";
     } else {
